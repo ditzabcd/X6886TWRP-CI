@@ -50,7 +50,7 @@ jobs:
           cd "$HOME/twrp"
           repo init --depth=1 -u https://github.com/TWRP-Test/platform_manifest_twrp_aosp.git -b twrp-16.0
           mkdir -p .repo/local_manifests
-          curl -fsSL https://raw.githubusercontent.com/TWRP-Test/platform_manifest_twrp_aosp/twrp-16.0/remove-minimal.xml -o .repo/local_manifests/remove-minimal.xml
+          cp "$GITHUB_WORKSPACE/ci/remove-minimal.xml" .repo/local_manifests/remove-minimal.xml
           repo sync -c -j4 --force-sync --no-clone-bundle --no-tags
           df -h
 
