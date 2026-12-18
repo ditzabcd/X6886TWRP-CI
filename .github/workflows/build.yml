@@ -13,7 +13,7 @@ jobs:
 
       - name: Free disk space
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/lib/node_modules /opt/pipx
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift /usr/local/lib/node_modules /opt/pipx /opt/microsoft /usr/share/man /usr/share/doc /usr/share/doc-base
           sudo apt-get clean
           df -h
 
@@ -49,6 +49,8 @@ jobs:
           mkdir -p "$HOME/twrp"
           cd "$HOME/twrp"
           repo init --depth=1 -u https://github.com/TWRP-Test/platform_manifest_twrp_aosp.git -b twrp-16.0
+          mkdir -p .repo/local_manifests
+          curl -fsSL https://raw.githubusercontent.com/TWRP-Test/platform_manifest_twrp_aosp/twrp-16.0/remove-minimal.xml -o .repo/local_manifests/remove-minimal.xml
           repo sync -c -j4 --force-sync --no-clone-bundle --no-tags
           df -h
 
