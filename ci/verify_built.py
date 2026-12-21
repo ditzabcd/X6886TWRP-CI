@@ -10,6 +10,7 @@ from pathlib import Path
 VERMAGIC = "6.12.58-android16-6-g32fc8147b5dc-4k SMP preempt mod_unload modversions aarch64"
 DTB_SHA = "46ba1ac85f071bf9db6a9bbf8fce6e1b9197ed2b967bc92a4d2fc3d8e05aa2fb"
 ADAPTIVE_SHA = "defacc4c41361920cbfb1280b6962c0bf167592a9c11527668560fa05a41ea41"
+LIBFSMGR_SHA = "c4098e7fbd8686a4dfbab334f431e6e7a75d3b7ba288ea2ed2c85cc966676321"
 REQUIRED = (
     "init.recovery.mt6789.rc",
     "init.tee.rc",
@@ -61,6 +62,16 @@ def main(argv: list[str]) -> int:
     ad = moddir / "adaptive-ts.ko"
     if not ad.is_file() or sha(ad) != ADAPTIVE_SHA:
         errors.append("adaptive-ts.ko not patched/current")
+    fsmgr = rd / "system/lib64/libfs_mgr.so"
+    if not fsmgr.is_file() or sha(fsmgr) != LIBFSMGR_SHA:
+        errors.append("libfs_mgr.so not permissive-patched")
+    elif fsmgr.read_bytes()[0x7e570:0x7e578].hex() != "20008052c0035fd6":
+        errors.append("libfs_mgr.so permissive patch bytes wrong")
+    for sub, n in (("vendor/firmware", 82), ("vendor/app/mcRegistry", 43),
+                   ("vendor/etc/vintf", 55)):
+        found = sum(1 for p in (rd / sub).rglob("*") if p.is_file())
+        if found != n:
+            errors.append(f"{sub}: expected {n} files, found {found}")
     load = moddir / "modules.load.recovery"
     if not load.is_file():
         errors.append("missing modules.load.recovery")
